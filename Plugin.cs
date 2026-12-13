@@ -1,6 +1,8 @@
 ﻿using BepInEx;
+using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
+using UnityEngine;
 
 namespace QuietGround
 {
@@ -9,25 +11,49 @@ namespace QuietGround
     {
         public const string PluginGuid = "com.jcc913z.quietground";
         public const string PluginName = "Quiet Ground";
-        public const string PluginVersion = "0.1.1";
+        public const string PluginVersion = "0.2.0";
 
         internal static ManualLogSource Log { get; private set; } = null!;
+        internal static float RadiusMeters { get; private set; } = 100f;
 
         private Harmony? _harmony;
+        private float _nextCleanup;
 
         private void Awake()
         {
             Log = Logger;
 
+            RadiusMeters = Config.Bind(
+                "Protection",
+                "RadiusMeters",
+                100f,
+                new ConfigDescription(
+                    "Horizontal protection radius around each qualifying death.",
+                    new AcceptableValueRange<float>(1f, 500f))).Value;
+
             _harmony = new Harmony(PluginGuid);
             _harmony.PatchAll(typeof(Plugin).Assembly);
 
-            Logger.LogInfo("Quiet Ground loaded. Death logging enabled.");
+            Logger.LogInfo(
+                $"Quiet Ground solo prototype loaded. " +
+                $"Radius={RadiusMeters:F1}m; duration=300 world seconds.");
+        }
+
+        private void Update()
+        {
+            if (Time.unscaledTime < _nextCleanup)
+            {
+                return;
+            }
+
+            _nextCleanup = Time.unscaledTime + 1f;
+            ProtectionAreas.Tick();
         }
 
         private void OnDestroy()
         {
             _harmony?.UnpatchSelf();
+            ProtectionAreas.Clear();
         }
     }
 }
