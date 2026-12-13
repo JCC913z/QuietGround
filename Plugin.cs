@@ -15,6 +15,7 @@ namespace QuietGround
 
         internal static ManualLogSource Log { get; private set; } = null!;
         internal static float RadiusMeters { get; private set; } = 100f;
+        internal static int DurationSeconds { get; private set; } = 300;
         internal static bool VerboseLogging { get; private set; }
 
         private Harmony? _harmony;
@@ -40,6 +41,17 @@ namespace QuietGround
                     new AcceptableValueRange<float>(1f, 500f))
             ).Value;
 
+            DurationSeconds = Config.Bind(
+                "Protection",
+                "DurationSeconds",
+                300,
+                new ConfigDescription(
+                    "Protection duration in world seconds. " +
+                    "300 is about five minutes at normal speed. " +
+                    "Sleep accelerates expiration.",
+                    new AcceptableValueRange<int>(1, int.MaxValue))
+            ).Value;
+
             Persistence.ProtectionPersistence.Initialize(Paths.ConfigPath);
             _harmony = new Harmony(PluginGuid);
             _harmony.PatchAll(typeof(Plugin).Assembly);
@@ -47,7 +59,7 @@ namespace QuietGround
             Logger.LogInfo(
                 $"Quiet Ground {PluginVersion} loaded. " +
                 $"Local radius setting={RadiusMeters:F1}m; " +
-                $"duration=300 world seconds; verbose logging={VerboseLogging}."
+                $"duration={DurationSeconds} world seconds; verbose logging={VerboseLogging}."
             );
         }
 

@@ -6,7 +6,6 @@ namespace QuietGround
 {
     internal static class ProtectionAreas
     {
-        internal const double DurationSeconds = 300.0;
 
         internal sealed class Area
         {
@@ -72,7 +71,7 @@ namespace QuietGround
                 deathId,
                 center,
                 Plugin.RadiusMeters,
-                now + DurationSeconds);
+                now + Plugin.DurationSeconds);
         }
 
         internal static void Add(Area observed)
@@ -98,7 +97,7 @@ namespace QuietGround
                 deathId,
                 center,
                 Plugin.RadiusMeters,
-                now + DurationSeconds);
+                now + Plugin.DurationSeconds);
 
             Areas.Add(area);
             _revision++;
