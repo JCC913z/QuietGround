@@ -66,7 +66,7 @@ namespace QuietGround.Networking
             try
             {
                 server.Invoke(RequestRpc);
-                Plugin.Log.LogInfo("Protection snapshot requested.");
+                Plugin.DebugLog("Protection snapshot requested.");
             }
             catch (Exception exception)
             {
@@ -183,7 +183,7 @@ namespace QuietGround.Networking
 
             rpc.Invoke(SnapshotRpc, package);
 
-            Plugin.Log.LogInfo(
+            Plugin.DebugLog(
                 $"Protection snapshot sent: revision={revision}; " +
                 $"areas={areas.Count}; world={worldId}");
         }
@@ -253,7 +253,7 @@ namespace QuietGround.Networking
                 {
                     _server = rpc;
 
-                    Plugin.Log.LogInfo(
+                    Plugin.DebugLog(
                         $"Protection snapshot applied: revision={revision}; " +
                         $"areas={ProtectionAreas.Count}; world={worldId}; " +
                         $"hostTime={hostTime:F2}");

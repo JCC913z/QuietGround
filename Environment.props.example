@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <!-- Change these paths to match your own game and active mod profile. -->
+    <ValheimManagedDir>$(HOME)/.steam/steam/steamapps/common/Valheim/valheim_Data/Managed</ValheimManagedDir>
+    <BepInExCoreDir>$(HOME)/GameData/Valheim/Mods/BepInEx/core</BepInExCoreDir>
+  </PropertyGroup>
+</Project>

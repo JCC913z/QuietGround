@@ -11,10 +11,11 @@ namespace QuietGround
     {
         public const string PluginGuid = "com.jcc913z.quietground";
         public const string PluginName = "Quiet Ground";
-        public const string PluginVersion = "0.5.0";
+        public const string PluginVersion = "0.5.1";
 
         internal static ManualLogSource Log { get; private set; } = null!;
         internal static float RadiusMeters { get; private set; } = 100f;
+        internal static bool VerboseLogging { get; private set; }
 
         private Harmony? _harmony;
         private float _nextCleanup;
@@ -22,6 +23,13 @@ namespace QuietGround
         private void Awake()
         {
             Log = Logger;
+
+            VerboseLogging = Config.Bind(
+                "Logging",
+                "VerboseLogging",
+                false,
+                "Enable detailed death, protection, spawn, network and save diagnostics. Restart to apply."
+            ).Value;
 
             RadiusMeters = Config.Bind(
                 "Protection",
@@ -37,10 +45,18 @@ namespace QuietGround
             _harmony.PatchAll(typeof(Plugin).Assembly);
 
             Logger.LogInfo(
-                $"Quiet Ground multiplayer prototype loaded. " +
+                $"Quiet Ground {PluginVersion} loaded. " +
                 $"Local radius setting={RadiusMeters:F1}m; " +
-                $"duration=300 world seconds."
+                $"duration=300 world seconds; verbose logging={VerboseLogging}."
             );
+        }
+
+        internal static void DebugLog(object message)
+        {
+            if (VerboseLogging)
+            {
+                Log.LogInfo(message);
+            }
         }
 
         private void Update()

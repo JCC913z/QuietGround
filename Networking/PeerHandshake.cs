@@ -49,7 +49,7 @@ namespace QuietGround.Networking
                 _serverConnection = peer.m_rpc;
             }
 
-            Plugin.Log.LogInfo("Network handlers registered.");
+            Plugin.DebugLog("Network handlers registered.");
         }
 
         internal static void StartHandshake(ZNetPeer peer)
@@ -66,7 +66,7 @@ namespace QuietGround.Networking
 
             peer.m_rpc.Invoke(HelloRpc, Plugin.PluginVersion);
 
-            Plugin.Log.LogInfo(
+            Plugin.DebugLog(
                 $"Network version sent: version={Plugin.PluginVersion}");
         }
 
@@ -110,7 +110,7 @@ namespace QuietGround.Networking
             {
                 Accepted.Add(rpc);
 
-                Plugin.Log.LogInfo(
+                Plugin.DebugLog(
                     $"Network version accepted: clientVersion={version}");
 
                 rpc.Invoke(ReplyRpc, true, Plugin.PluginVersion);
@@ -154,7 +154,7 @@ namespace QuietGround.Networking
 
             Accepted.Add(rpc);
 
-            Plugin.Log.LogInfo(
+            Plugin.DebugLog(
                 $"Network version accepted: serverVersion={serverVersion}");
         }
 
@@ -178,7 +178,7 @@ namespace QuietGround.Networking
 
             if (network.IsServer())
             {
-                Plugin.Log.LogInfo(
+                Plugin.DebugLog(
                     $"Network handshake accepted: " +
                     $"peer={peer.m_playerName}; " +
                     $"version={Plugin.PluginVersion}; " +
@@ -186,7 +186,7 @@ namespace QuietGround.Networking
             }
             else
             {
-                Plugin.Log.LogInfo(
+                Plugin.DebugLog(
                     $"Network handshake complete: " +
                     $"serverVersion={Plugin.PluginVersion}; " +
                     $"world={network.GetWorldUID()}");

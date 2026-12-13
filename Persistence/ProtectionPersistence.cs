@@ -84,7 +84,7 @@ namespace QuietGround.Persistence
                     _prepared = snapshot;
                 }
 
-                Plugin.Log.LogInfo(
+                Plugin.DebugLog(
                     $"Protection save prepared: world={worldId}; " +
                     $"areas={areas.Count}");
             }
@@ -145,7 +145,7 @@ namespace QuietGround.Persistence
                     savedTime,
                     activeAreas);
 
-                Plugin.Log.LogInfo(
+                Plugin.DebugLog(
                     $"Protection saved: world={snapshot.WorldId}; " +
                     $"save={saveNumber}; areas={activeAreas.Count}; " +
                     $"worldTime={savedTime:F2}");
@@ -181,7 +181,7 @@ namespace QuietGround.Persistence
 
                 if (!File.Exists(path) && !File.Exists(path + ".bak"))
                 {
-                    Plugin.Log.LogInfo(
+                    Plugin.DebugLog(
                         $"Protection checkpoint absent: world={worldId}; " +
                         $"save={saveNumber}");
                     return;
@@ -203,7 +203,7 @@ namespace QuietGround.Persistence
 
                         int restored = ProtectionAreas.RestoreHostState(areas);
 
-                        Plugin.Log.LogInfo(
+                        Plugin.DebugLog(
                             $"Protection restored: world={worldId}; " +
                             $"save={saveNumber}; activeAreas={restored}; " +
                             $"worldTime={network.GetTimeSeconds():F2}; " +

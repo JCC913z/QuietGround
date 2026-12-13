@@ -104,7 +104,7 @@ namespace QuietGround
             _revision++;
             NeedsBroadcast = true;
 
-            Plugin.Log.LogInfo(
+            Plugin.DebugLog(
                 $"Protection added: id={area.DeathId}; " +
                 $"center=({center.x:F1}, {center.z:F1}); " +
                 $"radius={area.Radius:F1}; worldTime={now:F2}; " +
@@ -268,7 +268,7 @@ namespace QuietGround
             {
                 if (now >= Areas[i].ExpiresAt)
                 {
-                    Plugin.Log.LogInfo(
+                    Plugin.DebugLog(
                         $"Protection expired: id={Areas[i].DeathId}; " +
                         $"worldTime={now:F2}");
 
@@ -300,7 +300,7 @@ namespace QuietGround
                 {
                     Areas.Add(area);
 
-                    Plugin.Log.LogInfo(
+                    Plugin.DebugLog(
                         $"Protection restored area: id={area.DeathId}; " +
                         $"expiresAt={area.ExpiresAt:F2}; " +
                         $"remaining={area.ExpiresAt - now:F2}s");

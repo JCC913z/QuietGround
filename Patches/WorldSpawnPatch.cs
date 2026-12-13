@@ -33,7 +33,7 @@ namespace QuietGround.Patches
                 if (ProtectionAreas.TryGetProtection(
                     spawnPoint, out var remaining))
                 {
-                    Plugin.Log.LogInfo(
+                    Plugin.DebugLog(
                         $"Spawn blocked: prefab={critter.m_prefab.name}; " +
                         $"position=({spawnPoint.x:F1}, {spawnPoint.z:F1}); " +
                         $"remaining={remaining:F2}s");
@@ -41,7 +41,7 @@ namespace QuietGround.Patches
                     return false;
                 }
 
-                Plugin.Log.LogInfo(
+                Plugin.DebugLog(
                     $"Spawn allowed: prefab={critter.m_prefab.name}; " +
                     $"position=({spawnPoint.x:F1}, {spawnPoint.z:F1})");
 

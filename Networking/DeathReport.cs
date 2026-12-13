@@ -63,7 +63,7 @@ namespace QuietGround.Networking
 
                     server.Invoke(ReportRpc, package);
 
-                    Plugin.Log.LogInfo(
+                    Plugin.DebugLog(
                         $"Death report sent: id={report.Key}; " +
                         $"world={_worldId}");
                 }
@@ -127,7 +127,7 @@ namespace QuietGround.Networking
 
                 ProtectionAreas.AcceptDeath(deathId, position);
 
-                Plugin.Log.LogInfo(
+                Plugin.DebugLog(
                     $"Death report received: peer={sender.m_playerName}; " +
                     $"id={deathId}; world={worldId}; " +
                     $"position=({position.x:F1}, {position.y:F1}, {position.z:F1})");

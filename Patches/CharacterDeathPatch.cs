@@ -32,7 +32,7 @@ namespace QuietGround.Patches
                 var position = __instance.transform.position;
                 var deathId = __instance.GetZDOID().ToString();
 
-                Plugin.Log.LogInfo(
+                Plugin.DebugLog(
                     $"Death observed: creature={__instance.gameObject.name}; " +
                     $"eligible={eligible}; reason={reason}; id={deathId}; " +
                     $"worldTime={network.GetTimeSeconds():F2}");
