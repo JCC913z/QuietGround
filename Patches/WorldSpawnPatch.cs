@@ -14,8 +14,7 @@ namespace QuietGround.Patches
         {
             try
             {
-                if (eventSpawner || SpawnSystem.m_nospawn
-                    || !ProtectionAreas.IsSoloSession())
+                if (eventSpawner || SpawnSystem.m_nospawn)
                 {
                     return true;
                 }
@@ -24,6 +23,11 @@ namespace QuietGround.Patches
                     critter.m_prefab, out _))
                 {
                     return true;
+                }
+
+                if (!ProtectionAreas.IsReady)
+                {
+                    return false;
                 }
 
                 if (ProtectionAreas.TryGetProtection(

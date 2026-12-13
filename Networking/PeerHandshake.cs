@@ -29,6 +29,7 @@ namespace QuietGround.Networking
             peer.m_rpc.Register<bool, string>(ReplyRpc, OnReply);
 
             DeathReports.RegisterPeer(peer.m_rpc);
+            ProtectionSync.RegisterPeer(peer.m_rpc);
 
             Registered.Add(peer.m_rpc);
             Plugin.Log.LogInfo("Network handlers registered.");

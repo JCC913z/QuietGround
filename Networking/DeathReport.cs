@@ -125,6 +125,8 @@ namespace QuietGround.Networking
                     return;
                 }
 
+                ProtectionAreas.AcceptDeath(deathId, position);
+
                 Plugin.Log.LogInfo(
                     $"Death report received: peer={sender.m_playerName}; " +
                     $"id={deathId}; world={worldId}; " +
