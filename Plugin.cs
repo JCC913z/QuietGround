@@ -11,7 +11,7 @@ namespace QuietGround
     {
         public const string PluginGuid = "com.jcc913z.quietground";
         public const string PluginName = "Quiet Ground";
-        public const string PluginVersion = "0.3.0";
+        public const string PluginVersion = "0.4.0";
 
         internal static ManualLogSource Log { get; private set; } = null!;
         internal static float RadiusMeters { get; private set; } = 100f;
@@ -29,8 +29,10 @@ namespace QuietGround
                 100f,
                 new ConfigDescription(
                     "Horizontal protection radius around each qualifying death.",
-                    new AcceptableValueRange<float>(1f, 500f))).Value;
+                    new AcceptableValueRange<float>(1f, 500f))
+            ).Value;
 
+            Persistence.ProtectionPersistence.Initialize(Paths.ConfigPath);
             _harmony = new Harmony(PluginGuid);
             _harmony.PatchAll(typeof(Plugin).Assembly);
 
@@ -62,6 +64,7 @@ namespace QuietGround
             Networking.PeerHandshake.Reset();
             Networking.DeathReports.Reset();
             Networking.ProtectionSync.Reset();
+            Persistence.ProtectionPersistence.Reset();
         }
     }
 }

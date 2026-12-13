@@ -283,5 +283,34 @@ namespace QuietGround
                 NeedsBroadcast = true;
             }
         }
+
+        internal static int RestoreHostState(List<Area> incoming)
+        {
+            if (!TryGetTime(out var now) || !ZNet.instance.IsServer())
+            {
+                return 0;
+            }
+
+            Areas.Clear();
+            SeenDeaths.Clear();
+
+            foreach (var area in incoming)
+            {
+                if (area.ExpiresAt > now && SeenDeaths.Add(area.DeathId))
+                {
+                    Areas.Add(area);
+
+                    Plugin.Log.LogInfo(
+                        $"Protection restored area: id={area.DeathId}; " +
+                        $"expiresAt={area.ExpiresAt:F2}; " +
+                        $"remaining={area.ExpiresAt - now:F2}s");
+                }
+            }
+
+            _revision++;
+            NeedsBroadcast = true;
+
+            return Areas.Count;
+        }
     }
 }
