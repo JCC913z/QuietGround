@@ -11,7 +11,7 @@ namespace QuietGround
     {
         public const string PluginGuid = "com.jcc913z.quietground";
         public const string PluginName = "Quiet Ground";
-        public const string PluginVersion = "0.2.0";
+        public const string PluginVersion = "0.2.1";
 
         internal static ManualLogSource Log { get; private set; } = null!;
         internal static float RadiusMeters { get; private set; } = 100f;
@@ -54,6 +54,7 @@ namespace QuietGround
         {
             _harmony?.UnpatchSelf();
             ProtectionAreas.Clear();
+            Networking.PeerHandshake.Reset();
         }
     }
 }
