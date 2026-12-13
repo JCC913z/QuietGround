@@ -1,4 +1,6 @@
 ﻿using BepInEx;
+using BepInEx.Logging;
+using HarmonyLib;
 
 namespace QuietGround
 {
@@ -7,11 +9,25 @@ namespace QuietGround
     {
         public const string PluginGuid = "com.jcc913z.quietground";
         public const string PluginName = "Quiet Ground";
-        public const string PluginVersion = "0.1.0";
+        public const string PluginVersion = "0.1.1";
+
+        internal static ManualLogSource Log { get; private set; } = null!;
+
+        private Harmony? _harmony;
 
         private void Awake()
         {
-            Logger.LogInfo("Quiet Ground loaded.");
+            Log = Logger;
+
+            _harmony = new Harmony(PluginGuid);
+            _harmony.PatchAll(typeof(Plugin).Assembly);
+
+            Logger.LogInfo("Quiet Ground loaded. Death logging enabled.");
+        }
+
+        private void OnDestroy()
+        {
+            _harmony?.UnpatchSelf();
         }
     }
 }
