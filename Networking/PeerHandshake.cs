@@ -28,6 +28,8 @@ namespace QuietGround.Networking
             peer.m_rpc.Register<string>(HelloRpc, OnHello);
             peer.m_rpc.Register<bool, string>(ReplyRpc, OnReply);
 
+            DeathReports.RegisterPeer(peer.m_rpc);
+
             Registered.Add(peer.m_rpc);
             Plugin.Log.LogInfo("Network handlers registered.");
         }
@@ -142,6 +144,12 @@ namespace QuietGround.Networking
             }
 
             return network;
+        }
+
+        internal static bool HasAccepted(ZRpc rpc)
+        {
+            CurrentNetwork();
+            return Accepted.Contains(rpc);
         }
     }
 }

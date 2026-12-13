@@ -61,6 +61,7 @@ namespace QuietGround.Patches
             try
             {
                 ProtectionAreas.Add(__state);
+                QuietGround.Networking.DeathReports.Submit(__state.DeathId, __state.Center);
             }
             catch (Exception exception)
             {
