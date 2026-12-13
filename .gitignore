@@ -1,0 +1,14 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+
+# Local development settings
+Environment.props
+*.user
+*.suo
+.vs/
+.idea/
+
+# Compiled assemblies
+*.dll
+*.pdb
