@@ -1,10 +1,48 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace QuietGround
 {
     internal static class CreaturePolicy
     {
+        private static string? _cachedWhitelist;
+
+        private static readonly HashSet<string> WhitelistedSpawns = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        internal static bool IsSpawnWhitelisted(GameObject prefab)
+        {
+            string configured = ProtectionAreas.SpawnWhitelist;
+
+            if (_cachedWhitelist != configured)
+            {
+                WhitelistedSpawns.Clear();
+
+                foreach (string entry in configured.Split(','))
+                {
+                    string name = entry.Trim();
+
+                    if (name.Length > 0)
+                    {
+                        WhitelistedSpawns.Add(name);
+                    }
+                }
+
+                _cachedWhitelist = configured;
+            }
+
+            string prefabName = prefab.name;
+            const string cloneSuffix = "(Clone)";
+
+            if (prefabName.EndsWith(cloneSuffix, StringComparison.Ordinal))
+            {
+                prefabName = prefabName.Substring(
+                    0, prefabName.Length - cloneSuffix.Length);
+            }
+
+            return WhitelistedSpawns.Contains(prefabName);
+        }
+
         internal static bool IsEligibleDeath(
             Character creature,
             out string reason)

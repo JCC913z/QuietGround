@@ -9,8 +9,10 @@ namespace QuietGround.Networking
         private const string ReportRpc =
             Plugin.PluginGuid + ".DeathReport";
 
-        private static readonly Dictionary<string, Vector3> Pending =
-            new Dictionary<string, Vector3>();
+        private static readonly Dictionary<
+            string,
+            (Vector3 Position, long Activation)> Pending =
+            new Dictionary<string, (Vector3 Position, long Activation)>();
 
         private static readonly HashSet<string> Received =
             new HashSet<string>();
@@ -27,12 +29,15 @@ namespace QuietGround.Networking
         {
             var network = CurrentNetwork();
 
-            if (network == null || network.IsServer())
+            if (network == null
+                || network.IsServer()
+                || !ProtectionAreas.Enabled
+            )
             {
                 return;
             }
 
-            Pending[deathId] = position;
+            Pending[deathId] = (position, ProtectionAreas.Activation);
             Tick();
         }
 
@@ -42,6 +47,12 @@ namespace QuietGround.Networking
 
             if (network == null || network.IsServer() || Pending.Count == 0)
             {
+                return;
+            }
+
+            if (!ProtectionAreas.Enabled)
+            {
+                Pending.Clear();
                 return;
             }
 
@@ -56,10 +67,16 @@ namespace QuietGround.Networking
             {
                 foreach (var report in Pending)
                 {
+                    if (report.Value.Activation != ProtectionAreas.Activation)
+                    {
+                        continue;
+                    }
+
                     var package = new ZPackage();
                     package.Write(_worldId);
                     package.Write(report.Key);
-                    package.Write(report.Value);
+                    package.Write(report.Value.Position);
+                    package.Write(report.Value.Activation);
 
                     server.Invoke(ReportRpc, package);
 
@@ -108,6 +125,7 @@ namespace QuietGround.Networking
                 long worldId = package.ReadLong();
                 string deathId = package.ReadString();
                 Vector3 position = package.ReadVector3();
+                long activation = package.ReadLong();
 
                 if (worldId != _worldId
                     || string.IsNullOrEmpty(deathId)
@@ -120,12 +138,17 @@ namespace QuietGround.Networking
                     return;
                 }
 
+                if (!ProtectionAreas.Enabled || activation != ProtectionAreas.Activation)
+                {
+                    return;
+                }
+
                 if (!Received.Add(deathId))
                 {
                     return;
                 }
 
-                ProtectionAreas.AcceptDeath(deathId, position);
+                ProtectionAreas.AcceptDeath(deathId, position, activation);
 
                 Plugin.DebugLog(
                     $"Death report received: peer={sender.m_playerName}; " +

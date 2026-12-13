@@ -36,7 +36,12 @@ namespace QuietGround
         private static long _revision;
         private static long _lastAppliedRevision = -1;
         private static ZRpc? _snapshotConnection;
+        private static bool _enabled;
+        private static string _spawnWhitelist = "";
 
+        internal static long Activation { get; private set; }
+        internal static bool Enabled => IsReady && _enabled;
+        internal static string SpawnWhitelist => _spawnWhitelist;
         internal static bool NeedsBroadcast { get; private set; }
         internal static int Count => Areas.Count;
 
@@ -62,7 +67,7 @@ namespace QuietGround
 
         internal static Area? CaptureDeath(string deathId, Vector3 center)
         {
-            if (!TryGetTime(out var now))
+            if (!Enabled || !TryGetTime(out var now))
             {
                 return null;
             }
@@ -71,17 +76,23 @@ namespace QuietGround
                 deathId,
                 center,
                 Plugin.RadiusMeters,
-                now + Plugin.DurationSeconds);
+                now + Plugin.DurationSeconds
+            );
         }
 
         internal static void Add(Area observed)
         {
-            AcceptDeath(observed.DeathId, observed.Center);
+            AcceptDeath(observed.DeathId, observed.Center, Activation);
         }
 
-        internal static bool AcceptDeath(string deathId, Vector3 center)
+        internal static bool AcceptDeath(string deathId, Vector3 center, long activation)
         {
             if (!TryGetTime(out var now) || !ZNet.instance.IsServer())
+            {
+                return false;
+            }
+
+            if (!_enabled || activation != Activation)
             {
                 return false;
             }
@@ -114,13 +125,11 @@ namespace QuietGround
             return true;
         }
 
-        internal static bool TryGetProtection(
-            Vector3 position,
-            out double remainingSeconds)
+        internal static bool TryGetProtection(Vector3 position, out double remainingSeconds)
         {
             remainingSeconds = 0.0;
 
-            if (!IsReady || !TryGetTime(out var now))
+            if (!Enabled || !TryGetTime(out var now))
             {
                 return false;
             }
@@ -167,7 +176,11 @@ namespace QuietGround
             ZRpc connection,
             long worldId,
             long revision,
-            List<Area> incoming)
+            bool enabled,
+            long activation,
+            string spawnWhitelist,
+            List<Area> incoming
+        )
         {
             if (!TryGetTime(out var now)
                 || ZNet.instance.IsServer()
@@ -185,6 +198,10 @@ namespace QuietGround
             {
                 return false;
             }
+
+            _enabled = enabled;
+            Activation = activation;
+            _spawnWhitelist = spawnWhitelist;
 
             Areas.Clear();
 
@@ -233,6 +250,9 @@ namespace QuietGround
             _lastAppliedRevision = -1;
             _snapshotConnection = null;
             NeedsBroadcast = false;
+            _enabled = false;
+            _spawnWhitelist = "";
+            Activation = 0;
         }
 
         private static bool TryGetTime(out double now)
@@ -253,6 +273,12 @@ namespace QuietGround
                 Clear();
                 _session = network;
                 _worldId = worldId;
+
+                if (network.IsServer())
+                {
+                    _enabled = Plugin.EnabledSetting.Value;
+                    _spawnWhitelist = Plugin.SpawnWhitelist;
+                }
             }
 
             now = network.GetTimeSeconds();
@@ -293,6 +319,13 @@ namespace QuietGround
             Areas.Clear();
             SeenDeaths.Clear();
 
+            if (!_enabled)
+            {
+                _revision++;
+                NeedsBroadcast = true;
+                return 0;
+            }
+
             foreach (var area in incoming)
             {
                 if (area.ExpiresAt > now && SeenDeaths.Add(area.DeathId))
@@ -310,6 +343,45 @@ namespace QuietGround
             NeedsBroadcast = true;
 
             return Areas.Count;
+        }
+
+        internal static bool SetEnabled(bool enabled)
+        {
+            if (!TryGetTime(out _) || !ZNet.instance.IsServer())
+            {
+                return false;
+            }
+
+            if (_enabled == enabled)
+            {
+                return true;
+            }
+
+            _enabled = enabled;
+            Activation++;
+
+            Areas.Clear();
+
+            _revision++;
+            NeedsBroadcast = true;
+
+            Networking.ProtectionSync.BroadcastSnapshot();
+
+            try
+            {
+                Plugin.EnabledSetting.Value = enabled;
+            }
+            catch (Exception exception)
+            {
+                Plugin.Log.LogWarning(
+                    $"Protection changed, but saving the enabled setting failed: {exception}");
+            }
+
+            Plugin.Log.LogInfo(
+                $"Protection {(enabled ? "enabled" : "disabled")}; " +
+                $"activeAreas=0; activation={Activation}");
+
+            return true;
         }
     }
 }

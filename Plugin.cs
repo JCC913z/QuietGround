@@ -11,11 +11,13 @@ namespace QuietGround
     {
         public const string PluginGuid = "com.jcc913z.quietground";
         public const string PluginName = "Quiet Ground";
-        public const string PluginVersion = "0.5.1";
+        public const string PluginVersion = "0.6.0";
 
         internal static ManualLogSource Log { get; private set; } = null!;
         internal static float RadiusMeters { get; private set; } = 100f;
         internal static int DurationSeconds { get; private set; } = 300;
+        internal static ConfigEntry<bool> EnabledSetting { get; private set; } = null!;
+        internal static string SpawnWhitelist { get; private set; } = "";
         internal static bool VerboseLogging { get; private set; }
 
         private Harmony? _harmony;
@@ -50,6 +52,21 @@ namespace QuietGround
                     "300 is about five minutes at normal speed. " +
                     "Sleep accelerates expiration.",
                     new AcceptableValueRange<int>(1, int.MaxValue))
+            ).Value;
+
+            EnabledSetting = Config.Bind(
+                "Protection",
+                "Enabled",
+                true,
+                "Enable protection. The host can change this in game with quietground on/off."
+            );
+
+            SpawnWhitelist = Config.Bind(
+                "Protection",
+                "SpawnWhitelist",
+                "",
+                "Comma-separated creature prefab names that may spawn inside protection areas. " +
+                "Example: Greyling, Greydwarf_Shaman. Host setting; restart to apply."
             ).Value;
 
             Persistence.ProtectionPersistence.Initialize(Paths.ConfigPath);

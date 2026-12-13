@@ -7,7 +7,7 @@ namespace QuietGround.Networking
 {
     internal static class ProtectionSync
     {
-        private const int ProtocolVersion = 1;
+        private const int ProtocolVersion = 2;
         private const int MaxSnapshotAreas = 4096;
 
         private const string RequestRpc =
@@ -171,6 +171,9 @@ namespace QuietGround.Networking
             package.Write(worldId);
             package.Write(revision);
             package.Write(worldTime);
+            package.Write(ProtectionAreas.Enabled);
+            package.Write(ProtectionAreas.Activation);
+            package.Write(ProtectionAreas.SpawnWhitelist);
             package.Write(areas.Count);
 
             foreach (var area in areas)
@@ -206,14 +209,20 @@ namespace QuietGround.Networking
                 long worldId = package.ReadLong();
                 long revision = package.ReadLong();
                 double hostTime = package.ReadDouble();
+                bool enabled = package.ReadBool();
+                long activation = package.ReadLong();
+                string spawnWhitelist = package.ReadString();
                 int count = package.ReadInt();
 
                 if (protocol != ProtocolVersion
                     || worldId != network.GetWorldUID()
                     || revision < 0
                     || !IsFinite(hostTime)
+                    || activation < 0
+                    || (!enabled && count != 0)
                     || count < 0
-                    || count > MaxSnapshotAreas)
+                    || count > MaxSnapshotAreas
+                )
                 {
                     throw new InvalidDataException(
                         "Invalid protection snapshot header.");
@@ -249,7 +258,13 @@ namespace QuietGround.Networking
                 }
 
                 if (ProtectionAreas.ApplySnapshot(
-                    rpc, worldId, revision, incoming))
+                    rpc,
+                    worldId,
+                    revision,
+                    enabled,
+                    activation,
+                    spawnWhitelist,
+                    incoming))
                 {
                     _server = rpc;
 

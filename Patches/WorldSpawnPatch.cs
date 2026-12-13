@@ -30,6 +30,19 @@ namespace QuietGround.Patches
                     return false;
                 }
 
+                if (!ProtectionAreas.Enabled)
+                {
+                    return true;
+                }
+
+                if (CreaturePolicy.IsSpawnWhitelisted(critter.m_prefab))
+                {
+                    Plugin.DebugLog(
+                        $"Spawn allowed by whitelist: prefab={critter.m_prefab.name}");
+
+                    return true;
+                }
+
                 if (ProtectionAreas.TryGetProtection(
                     spawnPoint, out var remaining))
                 {
