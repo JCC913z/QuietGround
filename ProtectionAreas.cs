@@ -38,7 +38,9 @@ namespace QuietGround
 
         internal static Area? CaptureDeath(string deathId, Vector3 center)
         {
-            if (!TryGetTime(out var now))
+            var network = ZNet.instance;
+
+            if (network == null || network.GetWorld() == null)
             {
                 return null;
             }
@@ -47,7 +49,7 @@ namespace QuietGround
                 deathId,
                 center,
                 Plugin.RadiusMeters,
-                now + DurationSeconds);
+                network.GetTimeSeconds() + DurationSeconds);
         }
 
         internal static void Add(Area area)
